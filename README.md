@@ -299,6 +299,10 @@ missing evidence. It does not include deployments managed outside Actions.
 - `renovate_config_issues` lists open configuration errors reported by the bot.
   Check these even when there are no dependency PRs. After fixing the config,
   confirm the bot clears the issue on its next run.
+- `renovate_dashboard` is null if the bot has no open Dependency Dashboard.
+  Check `problems` for a Repository Problems section and `rerun_requested` for
+  a checked manual run box. The timestamp is the last issue edit. Anyone
+  editing the checklist can change it, so verify job activity separately.
 - `--stale-days` defaults to seven days since the last Renovate PR update.
   Check results include commit statuses. A missing, skipped-only or
   truncated set of checks cannot produce a passing result.

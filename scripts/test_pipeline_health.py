@@ -76,12 +76,27 @@ class ReportTests(TestCase):
 
     def test_renovate_configuration_issue_can_be_open_without_a_pr(self):
         alert = {"number": 12, "title": "Action Required: Fix Renovate Configuration"}
-        dashboard = {"number": 3, "title": "Dependency Dashboard"}
-        get = Mock(side_effect=[[dashboard] * 100, [alert, dict(alert, number=13, pull_request={})]])
-        self.assertEqual(health.renovate_config_issues(get), [12])
+        get = Mock(side_effect=[[dict(alert, pull_request={})] * 100, [alert]])
+        self.assertEqual(health.renovate_issues(get), {
+            "renovate_config_issues": [12], "renovate_dashboard": None,
+        })
         self.assertIn("creator=renovate%5Bbot%5D", get.call_args.args[0])
         self.assertIn("page=2", get.call_args.args[0])
-        self.assertEqual(health.renovate_config_issues(lambda _: [dashboard]), [])
+
+    def test_dashboard_summarizes_problems_without_copying_issue_text(self):
+        dashboard = dict(number=3, title="Dependency Dashboard", updated_at=START,
+                         body="## Repository Problems\r\nPrivate details\r\n- [x] <!-- manual job -->")
+        get = Mock(return_value=[dashboard])
+        self.assertEqual(health.renovate_issues(get), {
+            "renovate_config_issues": [],
+            "renovate_dashboard": {"number": 3, "updated_at": START, "problems": True,
+                                    "rerun_requested": True},
+        })
+        get.assert_called_once()
+        dashboard["body"] = "## Detected Dependencies\n- [x] update one dependency\n- [ ] <!-- manual job -->"
+        result = health.renovate_issues(get)["renovate_dashboard"]
+        self.assertFalse(result["problems"])
+        self.assertFalse(result["rerun_requested"])
 
     def test_renovate_includes_bot_and_branch_but_skips_other_pulls(self):
         pr = dict(number=1, user={"login": "renovate[bot]"}, updated_at=START,

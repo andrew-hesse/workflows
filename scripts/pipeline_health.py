@@ -106,11 +106,22 @@ def open_items(get, query):
         page += 1
 
 
-def renovate_config_issues(get):
-    # Renovate can stop opening PRs entirely when a preset cannot be read.
-    issues = open_items(get, "issues?state=open&creator=renovate%5Bbot%5D")
-    return [item["number"] for item in issues if "pull_request" not in item
-            and item["title"] == "Action Required: Fix Renovate Configuration"]
+def renovate_issues(get):
+    # A blocked preset or failed lookup can leave no open dependency PRs.
+    alerts, dashboard = [], None
+    for item in open_items(get, "issues?state=open&creator=renovate%5Bbot%5D"):
+        if "pull_request" in item:
+            continue
+        if item["title"] == "Action Required: Fix Renovate Configuration":
+            alerts.append(item["number"])
+        elif item["title"] == "Dependency Dashboard":
+            body = item.get("body") or ""
+            dashboard = {
+                "number": item["number"], "updated_at": item["updated_at"],
+                "problems": "## Repository Problems" in body.splitlines(),
+                "rerun_requested": "[x] <!-- manual job -->" in body.lower(),
+            }
+    return {"renovate_config_issues": alerts, "renovate_dashboard": dashboard}
 
 
 def renovate(get, now, stale_days):
@@ -189,7 +200,7 @@ def report(repo, count, stale_days, pin=None, request=api):
         "repo": repo, "as_of": now, "default_head": head,
         "ci": describe_runs(runs, jobs_by_run, now),
         "renovate": renovate(get, now, stale_days),
-        "renovate_config_issues": renovate_config_issues(get),
+        **renovate_issues(get),
         "releases": latest_releases(pushes),
         "workflows": workflow_inventory(get, head, pin),
     }
