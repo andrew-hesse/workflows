@@ -11,7 +11,7 @@ name: Docker publish
 #         packages: write     # REQUIRED here, not in this file: a reusable
 #                             # workflow can only narrow the caller's token,
 #                             # never widen it.
-#       uses: andrew-hesse/workflows/.github/workflows/docker-publish.yml@4a58f391cc16dd9899abe4c6b9f826dea412e822 # v3.10
+#       uses: andrew-hesse/workflows/.github/workflows/docker-publish.yml@56fa88e309d1d58647b3eff28133b0d9b32c2856 # v4.0
 #       with:
 #         image-name: andrew-hesse/my-app
 #         title: my-app
