@@ -25,7 +25,7 @@ jobs:
     uses: $/.github/workflows/workflow-lint.yml
 
   test-smoke:
-    name: Live route contract tests
+    name: Live route and pipeline report tests
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -35,3 +35,4 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -I -B -m unittest discover -s .github/actions/http-smoke
+      - run: python3 -I -B -m unittest discover -s scripts
