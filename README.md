@@ -2,10 +2,8 @@
 
 Reusable GitHub Actions workflows shared across the `andrew-hesse` repos.
 
-This repo is **public** because a personal account cannot share a private
-reusable workflow with another repository; that setting is organization-only.
-Nothing here is a secret: the workflows reference credentials by name and resolve
-them from the caller's own `secrets`.
+The workflows are public so callers can audit pinned commits with their
+own read tokens. They resolve credentials from the caller's secrets.
 
 Companion repos, deliberately kept separate because each has a different
 consumption mechanism:
@@ -14,7 +12,11 @@ consumption mechanism:
 | --- | --- | --- |
 | `andrew-hesse/workflows` (this one) | reusable workflows | `uses: andrew-hesse/workflows/.github/workflows/<file>@dec8af8b738681575754771b2ed8bd0d1c40c627 # v4.3` |
 | `andrew-hesse/biome-config` | shared Biome config | `github:andrew-hesse/biome-config#<tag>` in `package.json` |
-| `andrew-hesse/renovate` | shared Renovate preset | `github>andrew-hesse/renovate` in `renovate.json` |
+| `andrew-hesse/renovate` | shared preset for private repositories | `github>andrew-hesse/renovate` in `renovate.json` |
+
+Renovate cannot read the private preset from this public repository.
+Keep the standalone Actions policy in `renovate.json`, as in `biome-config`.
+Review the action commits and `actions.lock` together before merging.
 
 They cannot be merged into one repo. npm and pnpm cannot install a
 **subdirectory** of a git repo, so the Biome package has to sit at a repo root.
@@ -280,11 +282,11 @@ python3 -I -B scripts/pipeline_health.py andrew-hesse/workflows --limit 10 \
 ```
 
 The command prints JSON and makes only GET requests. It reads the latest
-PR workflow runs, the jobs from their latest attempts, open Renovate PRs
-and default-branch workflow files. It also reports the most recent deploy,
-publish, release, Docker, build or container workflow seen in the last
-50 pushes with workflow runs. Treat an empty result as missing evidence.
-It does not include deployments managed outside Actions.
+PR workflow runs, the jobs from their latest attempts, open Renovate PRs,
+configuration issues and default-branch workflow files. It also reports the
+most recent deploy, publish, release, Docker, build or container workflow
+seen in the last 50 pushes with workflow runs. Treat an empty result as
+missing evidence. It does not include deployments managed outside Actions.
 
 - `--limit` sets the number of PR workflow runs per repo, from 1 to 100.
   Multiple workflows on one PR count separately. Reruns are signals to
@@ -294,6 +296,9 @@ It does not include deployments managed outside Actions.
   skipped jobs and runs without a recorded job finish.
   Job start wait measures creation to start and can include dependency
   waits. Runtime measures start to finish. Percentiles use nearest rank.
+- `renovate_config_issues` lists open configuration errors reported by the bot.
+  Check these even when there are no dependency PRs. After fixing the config,
+  confirm the bot clears the issue on its next run.
 - `--stale-days` defaults to seven days since the last Renovate PR update.
   Check results include commit statuses. A missing, skipped-only or
   truncated set of checks cannot produce a passing result.

@@ -96,26 +96,37 @@ def check_state(checks, statuses):
     return "passed" if "success" in states else "no passing checks"
 
 
-def renovate(get, now, stale_days):
-    rows = []
+def open_items(get, query):
     page = 1
     while True:
-        pulls = get(f"pulls?state=open&per_page=100&page={page}")
-        for pr in pulls:
-            if not (pr["user"]["login"] == "renovate[bot]" or pr["head"]["ref"].startswith("renovate/")):
-                continue
-            sha = pr["head"]["sha"]
-            checks = get(f"commits/{sha}/check-runs?per_page=100")
-            statuses = get(f"commits/{sha}/status?per_page=100")
-            age = seconds(pr["updated_at"], now) // 86400
-            rows.append({
-                "number": pr["number"], "head": sha,
-                "state": check_state(checks, statuses),
-                "days_since_update": age, "stale": age >= stale_days,
-            })
-        if len(pulls) < 100:
-            break
+        items = get(f"{query}&per_page=100&page={page}")
+        yield from items
+        if len(items) < 100:
+            return
         page += 1
+
+
+def renovate_config_issues(get):
+    # Renovate can stop opening PRs entirely when a preset cannot be read.
+    issues = open_items(get, "issues?state=open&creator=renovate%5Bbot%5D")
+    return [item["number"] for item in issues if "pull_request" not in item
+            and item["title"] == "Action Required: Fix Renovate Configuration"]
+
+
+def renovate(get, now, stale_days):
+    rows = []
+    for pr in open_items(get, "pulls?state=open"):
+        if not (pr["user"]["login"] == "renovate[bot]" or pr["head"]["ref"].startswith("renovate/")):
+            continue
+        sha = pr["head"]["sha"]
+        checks = get(f"commits/{sha}/check-runs?per_page=100")
+        statuses = get(f"commits/{sha}/status?per_page=100")
+        age = seconds(pr["updated_at"], now) // 86400
+        rows.append({
+            "number": pr["number"], "head": sha,
+            "state": check_state(checks, statuses),
+            "days_since_update": age, "stale": age >= stale_days,
+        })
     return rows
 
 
@@ -178,6 +189,7 @@ def report(repo, count, stale_days, pin=None, request=api):
         "repo": repo, "as_of": now, "default_head": head,
         "ci": describe_runs(runs, jobs_by_run, now),
         "renovate": renovate(get, now, stale_days),
+        "renovate_config_issues": renovate_config_issues(get),
         "releases": latest_releases(pushes),
         "workflows": workflow_inventory(get, head, pin),
     }

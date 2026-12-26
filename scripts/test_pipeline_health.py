@@ -74,6 +74,15 @@ class ReportTests(TestCase):
         self.assertTrue(result["lock_present"])
         self.assertEqual(result["other_refs"], ["v1"])
 
+    def test_renovate_configuration_issue_can_be_open_without_a_pr(self):
+        alert = {"number": 12, "title": "Action Required: Fix Renovate Configuration"}
+        dashboard = {"number": 3, "title": "Dependency Dashboard"}
+        get = Mock(side_effect=[[dashboard] * 100, [alert, dict(alert, number=13, pull_request={})]])
+        self.assertEqual(health.renovate_config_issues(get), [12])
+        self.assertIn("creator=renovate%5Bbot%5D", get.call_args.args[0])
+        self.assertIn("page=2", get.call_args.args[0])
+        self.assertEqual(health.renovate_config_issues(lambda _: [dashboard]), [])
+
     def test_renovate_includes_bot_and_branch_but_skips_other_pulls(self):
         pr = dict(number=1, user={"login": "renovate[bot]"}, updated_at=START,
                   head={"ref": "deps", "sha": SHA})
