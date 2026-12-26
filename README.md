@@ -12,7 +12,7 @@ consumption mechanism:
 
 | Repo | Holds | Consumed as |
 | --- | --- | --- |
-| `andrew-hesse/workflows` (this one) | reusable workflows | `uses: andrew-hesse/workflows/.github/workflows/<file>@7a8f8ce98c8b492e5b13d003bd90bcc2ec51507e # v4.1` |
+| `andrew-hesse/workflows` (this one) | reusable workflows | `uses: andrew-hesse/workflows/.github/workflows/<file>@08d9cac8fc61e0f7903b218d3b9968f3f6aebd2b # v4.2` |
 | `andrew-hesse/biome-config` | shared Biome config | `github:andrew-hesse/biome-config#<tag>` in `package.json` |
 | `andrew-hesse/renovate` | shared Renovate preset | `github>andrew-hesse/renovate` in `renovate.json` |
 
@@ -34,7 +34,7 @@ jobs:
   workflow-lint:
     permissions:
       contents: read
-    uses: andrew-hesse/workflows/.github/workflows/workflow-lint.yml@7a8f8ce98c8b492e5b13d003bd90bcc2ec51507e # v4.1
+    uses: andrew-hesse/workflows/.github/workflows/workflow-lint.yml@08d9cac8fc61e0f7903b218d3b9968f3f6aebd2b # v4.2
 ```
 
 Pin the **commit**, with the tag as a trailing comment. A bare `@v1` fails
@@ -96,7 +96,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: andrew-hesse/workflows/.github/workflows/docker-publish.yml@7a8f8ce98c8b492e5b13d003bd90bcc2ec51507e # v4.1
+    uses: andrew-hesse/workflows/.github/workflows/docker-publish.yml@08d9cac8fc61e0f7903b218d3b9968f3f6aebd2b # v4.2
     with:
       image-name: andrew-hesse/my-app
       title: my-app
@@ -135,7 +135,7 @@ jobs:
   ci:
     permissions:
       contents: read
-    uses: andrew-hesse/workflows/.github/workflows/node-ci.yml@7a8f8ce98c8b492e5b13d003bd90bcc2ec51507e # v4.1
+    uses: andrew-hesse/workflows/.github/workflows/node-ci.yml@08d9cac8fc61e0f7903b218d3b9968f3f6aebd2b # v4.2
     with:
       node-version-file: .node-version
 ```
@@ -190,7 +190,7 @@ jobs:
   e2e:
     permissions:
       contents: read
-    uses: andrew-hesse/workflows/.github/workflows/e2e.yml@7a8f8ce98c8b492e5b13d003bd90bcc2ec51507e # v4.1
+    uses: andrew-hesse/workflows/.github/workflows/e2e.yml@08d9cac8fc61e0f7903b218d3b9968f3f6aebd2b # v4.2
     with:
       node-version-file: .node-version
 ```
@@ -242,6 +242,17 @@ three string inputs. Use a stable public HTTPS route, with no credentials,
 query string or fragment. The job checks the response up to six times and
 never logs bodies or redirect targets.
 
+```yaml
+  smoke:
+    needs: deploy
+    permissions: {}
+    uses: andrew-hesse/workflows/.github/workflows/smoke.yml@08d9cac8fc61e0f7903b218d3b9968f3f6aebd2b # v4.2
+    with:
+      url: https://example.com/health
+      check: json
+      expected: "ok"
+```
+
 | `check` | What must match `expected` |
 | --- | --- |
 | `title` | Text in the HTML title on HTTP 200, ignoring case |
@@ -252,6 +263,44 @@ never logs bodies or redirect targets.
 The job runs without checkout, secrets or redirect following. A protected
 route confirms the access policy at the edge. Keep any authenticated health
 checks and checks for a specific deployed version.
+
+If you copy this workflow and its `$/` action into a private repository,
+grant `contents: read` to the calling job and the called job. GitHub needs
+that permission to download the private action archive. Callers of this
+public workflow can keep `permissions: {}`.
+
+## Inspect pipeline health
+
+With Python 3.10+ and GitHub CLI authenticated to the intended account,
+run the report from this checkout. Supply each repository explicitly.
+
+```sh
+python3 -I -B scripts/pipeline_health.py andrew-hesse/workflows --limit 10 \
+  --workflow-pin andrew-hesse/workflows@08d9cac8fc61e0f7903b218d3b9968f3f6aebd2b
+```
+
+The command prints JSON and makes only GET requests. It reads the latest
+PR workflow runs, the jobs from their latest attempts, open Renovate PRs
+and default-branch workflow files. It also reports the most recent deploy,
+publish, release, Docker, build or container workflow seen in the last
+50 pushes with workflow runs. Treat an empty result as missing evidence.
+It does not include deployments managed outside Actions.
+
+- `--limit` sets the number of PR workflow runs per repo, from 1 to 100.
+  Multiple workflows on one PR count separately. Reruns are signals to
+  investigate. They do not establish that a test is flaky.
+- Times are seconds. Wall time includes waiting and excludes reruns.
+  Job start wait measures creation to start and can include dependency
+  waits. Runtime measures start to finish. Percentiles use nearest rank.
+- `--stale-days` defaults to seven days since the last Renovate PR update.
+  Check results include commit statuses. A missing, skipped-only or
+  truncated set of checks cannot produce a passing result.
+- `--workflow-pin` optionally compares literal provider references at the
+  default branch commit. Lock presence is separate from online verification.
+  Investigate other refs before deciding whether to update them.
+
+Collection errors produce a nonzero exit code and a per-repository error.
+The report never merges PRs or retries runs. Keep its output private.
 
 ## Conventions these encode
 

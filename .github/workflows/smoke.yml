@@ -1,5 +1,9 @@
 name: Live route check
 
+# After promotion, use a job with needs: deploy and permissions: {}.
+#   uses: andrew-hesse/workflows/.github/workflows/smoke.yml@08d9cac8fc61e0f7903b218d3b9968f3f6aebd2b # v4.2
+# See README.md for the response contracts and private copy permissions.
+
 on:
   workflow_call:
     inputs:
