@@ -1,0 +1,22 @@
+name: Check a live route
+description: Verify the expected response on a public HTTPS route without following redirects.
+inputs:
+  url:
+    description: HTTPS URL without credentials, query or fragment
+    required: true
+  check:
+    description: "Response to check (title, json, access or denied)"
+    required: true
+  expected:
+    description: Title text, JSON status, Cloudflare Access team hostname or exact rejection text
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Verify the live response
+      shell: bash
+      env:
+        LIVE_URL: ${{ inputs.url }}
+        LIVE_CHECK: ${{ inputs.check }}
+        LIVE_MARKER: ${{ inputs.expected }}
+      run: python3 -I "$GITHUB_ACTION_PATH/check.py"

@@ -12,7 +12,7 @@ consumption mechanism:
 
 | Repo | Holds | Consumed as |
 | --- | --- | --- |
-| `andrew-hesse/workflows` (this one) | reusable workflows | `uses: andrew-hesse/workflows/.github/workflows/<file>@56fa88e309d1d58647b3eff28133b0d9b32c2856 # v4.0` |
+| `andrew-hesse/workflows` (this one) | reusable workflows | `uses: andrew-hesse/workflows/.github/workflows/<file>@7a8f8ce98c8b492e5b13d003bd90bcc2ec51507e # v4.1` |
 | `andrew-hesse/biome-config` | shared Biome config | `github:andrew-hesse/biome-config#<tag>` in `package.json` |
 | `andrew-hesse/renovate` | shared Renovate preset | `github>andrew-hesse/renovate` in `renovate.json` |
 
@@ -34,7 +34,7 @@ jobs:
   workflow-lint:
     permissions:
       contents: read
-    uses: andrew-hesse/workflows/.github/workflows/workflow-lint.yml@56fa88e309d1d58647b3eff28133b0d9b32c2856 # v4.0
+    uses: andrew-hesse/workflows/.github/workflows/workflow-lint.yml@7a8f8ce98c8b492e5b13d003bd90bcc2ec51507e # v4.1
 ```
 
 Pin the **commit**, with the tag as a trailing comment. A bare `@v1` fails
@@ -96,7 +96,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: andrew-hesse/workflows/.github/workflows/docker-publish.yml@56fa88e309d1d58647b3eff28133b0d9b32c2856 # v4.0
+    uses: andrew-hesse/workflows/.github/workflows/docker-publish.yml@7a8f8ce98c8b492e5b13d003bd90bcc2ec51507e # v4.1
     with:
       image-name: andrew-hesse/my-app
       title: my-app
@@ -135,7 +135,7 @@ jobs:
   ci:
     permissions:
       contents: read
-    uses: andrew-hesse/workflows/.github/workflows/node-ci.yml@56fa88e309d1d58647b3eff28133b0d9b32c2856 # v4.0
+    uses: andrew-hesse/workflows/.github/workflows/node-ci.yml@7a8f8ce98c8b492e5b13d003bd90bcc2ec51507e # v4.1
     with:
       node-version-file: .node-version
 ```
@@ -190,7 +190,7 @@ jobs:
   e2e:
     permissions:
       contents: read
-    uses: andrew-hesse/workflows/.github/workflows/e2e.yml@56fa88e309d1d58647b3eff28133b0d9b32c2856 # v4.0
+    uses: andrew-hesse/workflows/.github/workflows/e2e.yml@7a8f8ce98c8b492e5b13d003bd90bcc2ec51507e # v4.1
     with:
       node-version-file: .node-version
 ```
@@ -233,6 +233,25 @@ and no route to the home LAN (`ahesse/docs` `github/self-hosted-runner.md`).
 `docker-publish.yml` has no such input: it builds with Docker, so it stays on
 GitHub's runners. Never pass it from a public repo: anyone's pull request would
 run on box.
+
+### `smoke.yml`
+
+Run this after a successful production deployment. Give the job
+`permissions: {}`, set `needs` to the job that promoted the release, and supply
+three string inputs. Use a stable public HTTPS route, with no credentials,
+query string or fragment. The job checks the response up to six times and
+never logs bodies or redirect targets.
+
+| `check` | What must match `expected` |
+| --- | --- |
+| `title` | Text in the HTML title on HTTP 200, ignoring case |
+| `json` | The top-level `status` of a JSON object on HTTP 200 |
+| `access` | The Cloudflare Access team hostname on HTTP 302 and the login path for the requested host |
+| `denied` | Exact plain text on HTTP 403 for a client that should be rejected |
+
+The job runs without checkout, secrets or redirect following. A protected
+route confirms the access policy at the edge. Keep any authenticated health
+checks and checks for a specific deployed version.
 
 ## Conventions these encode
 

@@ -6,7 +6,7 @@ name: Docker build
 #     image:
 #       permissions:
 #         contents: read
-#       uses: andrew-hesse/workflows/.github/workflows/docker-build.yml@56fa88e309d1d58647b3eff28133b0d9b32c2856 # v4.0
+#       uses: andrew-hesse/workflows/.github/workflows/docker-build.yml@7a8f8ce98c8b492e5b13d003bd90bcc2ec51507e # v4.1
 on:
   workflow_call:
     inputs:

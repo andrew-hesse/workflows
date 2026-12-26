@@ -1,0 +1,32 @@
+name: Live route check
+
+on:
+  workflow_call:
+    inputs:
+      url:
+        description: HTTPS URL without credentials, query or fragment
+        type: string
+        required: true
+      check:
+        description: "Response to check (title, json, access or denied)"
+        type: string
+        required: true
+      expected:
+        description: Title text, JSON status, Cloudflare Access team hostname or exact rejection text
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  smoke:
+    name: Live route
+    permissions: {}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: $/.github/actions/http-smoke
+        with:
+          url: ${{ inputs.url }}
+          check: ${{ inputs.check }}
+          expected: ${{ inputs.expected }}
