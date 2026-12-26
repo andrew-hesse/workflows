@@ -33,7 +33,7 @@ on:
         description: "Node major to test against. Match the repo's engines.node. Ignored if node-version-file is set."
         required: false
         type: string
-        default: '24'
+        default: '26'
       node-version-file:
         description: >-
           Path to a file holding the Node version (.node-version, .nvmrc).
