@@ -6,7 +6,9 @@ name: Workflow lint
 #
 #   jobs:
 #     workflow-lint:
-#       uses: andrew-hesse/workflows/.github/workflows/workflow-lint.yml@4a58f391cc16dd9899abe4c6b9f826dea412e822 # v3.10
+#       permissions:
+#         contents: read
+#       uses: andrew-hesse/workflows/.github/workflows/workflow-lint.yml@56fa88e309d1d58647b3eff28133b0d9b32c2856 # v4.0
 #
 # Reusable workflows must live directly in .github/workflows/ of this repo;
 # GitHub does not support subdirectories there.

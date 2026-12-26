@@ -12,7 +12,7 @@ consumption mechanism:
 
 | Repo | Holds | Consumed as |
 | --- | --- | --- |
-| `andrew-hesse/workflows` (this one) | reusable workflows | `uses: andrew-hesse/workflows/.github/workflows/<file>@4a58f391cc16dd9899abe4c6b9f826dea412e822 # v3.10` |
+| `andrew-hesse/workflows` (this one) | reusable workflows | `uses: andrew-hesse/workflows/.github/workflows/<file>@56fa88e309d1d58647b3eff28133b0d9b32c2856 # v4.0` |
 | `andrew-hesse/biome-config` | shared Biome config | `github:andrew-hesse/biome-config#<tag>` in `package.json` |
 | `andrew-hesse/renovate` | shared Renovate preset | `github>andrew-hesse/renovate` in `renovate.json` |
 
@@ -34,7 +34,7 @@ jobs:
   workflow-lint:
     permissions:
       contents: read
-    uses: andrew-hesse/workflows/.github/workflows/workflow-lint.yml@4a58f391cc16dd9899abe4c6b9f826dea412e822 # v3.10
+    uses: andrew-hesse/workflows/.github/workflows/workflow-lint.yml@56fa88e309d1d58647b3eff28133b0d9b32c2856 # v4.0
 ```
 
 Pin the **commit**, with the tag as a trailing comment. A bare `@v1` fails
@@ -96,7 +96,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: andrew-hesse/workflows/.github/workflows/docker-publish.yml@4a58f391cc16dd9899abe4c6b9f826dea412e822 # v3.10
+    uses: andrew-hesse/workflows/.github/workflows/docker-publish.yml@56fa88e309d1d58647b3eff28133b0d9b32c2856 # v4.0
     with:
       image-name: andrew-hesse/my-app
       title: my-app
@@ -135,7 +135,7 @@ jobs:
   ci:
     permissions:
       contents: read
-    uses: andrew-hesse/workflows/.github/workflows/node-ci.yml@4a58f391cc16dd9899abe4c6b9f826dea412e822 # v3.10
+    uses: andrew-hesse/workflows/.github/workflows/node-ci.yml@56fa88e309d1d58647b3eff28133b0d9b32c2856 # v4.0
     with:
       node-version-file: .node-version
 ```
@@ -190,7 +190,7 @@ jobs:
   e2e:
     permissions:
       contents: read
-    uses: andrew-hesse/workflows/.github/workflows/e2e.yml@4a58f391cc16dd9899abe4c6b9f826dea412e822 # v3.10
+    uses: andrew-hesse/workflows/.github/workflows/e2e.yml@56fa88e309d1d58647b3eff28133b0d9b32c2856 # v4.0
     with:
       node-version-file: .node-version
 ```

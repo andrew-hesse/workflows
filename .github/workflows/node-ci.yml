@@ -5,7 +5,7 @@ name: Node CI
 #
 #   jobs:
 #     ci:
-#       uses: andrew-hesse/workflows/.github/workflows/node-ci.yml@4a58f391cc16dd9899abe4c6b9f826dea412e822 # v3.10
+#       uses: andrew-hesse/workflows/.github/workflows/node-ci.yml@56fa88e309d1d58647b3eff28133b0d9b32c2856 # v4.0
 #
 # This only works because the script vocabulary is standardised (see CI.md in
 # ahesse/docs): every repo exposes lint, typecheck, test and build meaning the
