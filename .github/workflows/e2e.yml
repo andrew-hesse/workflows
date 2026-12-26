@@ -8,7 +8,7 @@ name: E2E
 #         contents: read
 #       uses: andrew-hesse/workflows/.github/workflows/e2e.yml@4a58f391cc16dd9899abe4c6b9f826dea412e822 # v3.10
 #       with:
-#         node-version-file: package.json
+#         node-version-file: .node-version
 #
 # The caller's playwright.config.ts owns everything about *how* the suite runs:
 # the projects, the reporters, and the `webServer` block that builds and serves
@@ -51,7 +51,7 @@ on:
         description: "Node major to run against. Match the repo's engines.node. Ignored if node-version-file is set."
         required: false
         type: string
-        default: '24'
+        default: '26'
       node-version-file:
         description: >-
           Path to a file holding the Node version (package.json, .nvmrc).

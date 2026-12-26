@@ -32,6 +32,8 @@ injection, over-broad permissions, unpinned actions.
 ```yaml
 jobs:
   workflow-lint:
+    permissions:
+      contents: read
     uses: andrew-hesse/workflows/.github/workflows/workflow-lint.yml@4a58f391cc16dd9899abe4c6b9f826dea412e822 # v3.10
 ```
 
@@ -42,15 +44,23 @@ Resolve the commit an annotated tag points at with
 
 Inputs: `persona` (`regular`, `pedantic`, `auditor`), `min-severity`, `runs-on`.
 
-Before zizmor runs, a `No package-store cache` step fails any workflow or local
-composite action that caches a package store: setup-node's `cache:` input,
-pnpm/action-setup's `cache: true`, or `actions/cache` over the pnpm store. On
-these repos such a cache costs more than it saves (see `node-ci.yml` below). It
-prints how many files it read, fails when it read none, and checks itself on a
-known-bad sample before trusting a clean result. Build-output caches, such as an
-Astro image cache, are not package stores and pass.
+The standards action runs at the workflow's own revision. It checks policy
+and actionlint syntax, scans changed commits with Gitleaks in redacted mode,
+and verifies the caller's Actions lock online. It checks workflows and local
+composites for package-store caches, preserving build-output caches. Its
+positive and negative tests run before it checks the repository.
 
-It runs in annotation mode, not SARIF. The action defaults to uploading SARIF to
+Commit `.github/workflows/actions.lock`. Keep full commit pins and release
+comments on external actions and reusable workflows. After changing a workflow,
+run `gh actions-lock --no-narrow --no-interactive`, review the direct and transitive
+changes, then run `gh actions-lock --verify`. The offline `--verify-local` check
+only confirms coverage. The lock covers action steps. Each reusable workflow
+provider locks its own steps.
+
+The [policy and migration guide](STANDARDS.md) lists applicable checks and
+time-limited exceptions. Run the checks on Linux x64.
+
+Zizmor runs in annotation mode, not SARIF. The action defaults to uploading SARIF to
 the security tab, which requires GitHub Advanced Security and therefore fails on
 a private repo.
 
@@ -68,6 +78,12 @@ The online-only audit that matters most is `ref-version-mismatch`: a SHA whose
 trailing comment names a tag the SHA does not actually point at (for example
 `actions/checkout@9c091bb…` commented `# v7` when that commit is `v7.0.0`). Fix
 the comment; never bump the SHA to match the comment.
+
+### `docker-build.yml`
+
+Validate a PR on a GitHub-hosted runner with just `contents: read`.
+Use the same `context`, `platforms`, `target` and `timeout-minutes` as publication.
+It can read build layers but has no registry login, push or cache export.
 
 ### `docker-publish.yml`
 
@@ -90,8 +106,9 @@ jobs:
 **The caller must grant `packages: write`.** A reusable workflow can only narrow
 the caller's token, never widen it, so declaring it here is not enough.
 
-Set `push: false` to build without publishing, which is how a PR validates a
-Dockerfile before merge.
+Publication runs only on a default-branch push or a manual dispatch on that
+branch. In v4, replace PR calls using `push: false` with `docker-build.yml` and
+remove the PR job’s package write permission.
 
 Set `target` to build a named stage of a multi-stage Dockerfile; empty (the
 default) builds the last stage. Each target gets its own GitHub Actions cache
@@ -99,14 +116,17 @@ scope, so two images built from one Dockerfile do not overwrite each other's
 layer cache.
 
 Inputs: `image-name`, `title`, `description` (all required), `platforms`
-(default `linux/amd64`), `context` (default `.`), `target`, `push` (default
-`true`), `timeout-minutes`.
+(default `linux/amd64`), `context` (default `.`), `target` and `timeout-minutes`.
 
 The caller keeps its own `on:` triggers, `paths:` filter and `concurrency` group.
 Those are per-repo decisions: the `paths:` filter depends on the repo's layout,
 and the `concurrency` group is what stops two merges racing to publish `:latest`.
 
 ### `node-ci.yml`
+
+Both Node jobs default to Node 26 LTS. Use `node-version-file: .node-version`
+to share a pin with local development. A library can add a separate run on
+its oldest supported Node major using `node-version`.
 
 The standard pnpm PR gate: install, then lint, typecheck, test and build.
 
@@ -117,7 +137,7 @@ jobs:
       contents: read
     uses: andrew-hesse/workflows/.github/workflows/node-ci.yml@4a58f391cc16dd9899abe4c6b9f826dea412e822 # v3.10
     with:
-      node-version-file: package.json
+      node-version-file: .node-version
 ```
 
 This needs no input per script only because the script vocabulary is
@@ -172,7 +192,7 @@ jobs:
       contents: read
     uses: andrew-hesse/workflows/.github/workflows/e2e.yml@4a58f391cc16dd9899abe4c6b9f826dea412e822 # v3.10
     with:
-      node-version-file: package.json
+      node-version-file: .node-version
 ```
 
 The caller's `playwright.config.ts` owns how the suite runs. In particular its
