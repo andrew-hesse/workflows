@@ -14,7 +14,9 @@ installs a caller's project dependencies or runs a caller-provided script.
 - Set `package-manager-cache: false` in setup-node. Keep package stores out
   of actions/cache and pnpm/action-setup. Build-output caches are fine.
 - Commit and [verify the Actions lock](README.md#workflow-lintyml). The
-  verifier receives only the read token. Review every changed dependency
+  verifier receives only the read token. Repositories that only call reusable
+  workflows get an empty list per workflow and no `dependencies` mapping.
+  Use zizmor 1.33.1 or later and leave the generated file intact. Review every changed dependency
   and never accept a moved tag without confirming its provenance.
 - Gitleaks scans PR base to head, or before to after on push, with merge
   diffs, redaction and the built-in rules. Dispatches inspect the last

@@ -66,10 +66,10 @@ jobs:
       # The zizmor version is fixed by this pin. The action's `version` input defaults to
       # `latest`, but that resolves to a lock file inside the action's own tree
       # (support/locks/zizmor-latest.txt, hash-pinned wheels), not to whatever is newest at
-      # run time: v0.8.1 runs zizmor 1.32.0. A zizmor upgrade is therefore a bump of this pin,
+      # run time: v0.9.2 runs zizmor 1.33.1. A zizmor upgrade is therefore a bump of this pin,
       # reviewed like any other, and its new audits show up in that PR's own CI.
       - name: Run zizmor
-        uses: zizmorcore/zizmor-action@45d7276c9ca790aabd705e31ca99c6185c3e76dd # v0.8.1
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
         with:
           advanced-security: false
           annotations: true
