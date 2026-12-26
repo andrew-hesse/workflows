@@ -289,7 +289,9 @@ It does not include deployments managed outside Actions.
 - `--limit` sets the number of PR workflow runs per repo, from 1 to 100.
   Multiple workflows on one PR count separately. Reruns are signals to
   investigate. They do not establish that a test is flaky.
-- Times are seconds. Wall time includes waiting and excludes reruns.
+- Times are seconds. Wall time runs from workflow creation to completion
+  of the last job that ran. It includes waiting and excludes reruns,
+  skipped jobs and runs without a recorded job finish.
   Job start wait measures creation to start and can include dependency
   waits. Runtime measures start to finish. Percentiles use nearest rank.
 - `--stale-days` defaults to seven days since the last Renovate PR update.

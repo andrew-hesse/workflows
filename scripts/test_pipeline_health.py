@@ -18,13 +18,12 @@ class ReportTests(TestCase):
                    created_at=START, updated_at=LATER)
         job = dict(status="completed", conclusion="success", labels=["linux"],
                    created_at=START, started_at="2026-01-01T00:00:10Z", completed_at=LATER)
-        result = health.describe_runs(
-            [run, dict(run, run_attempt=2), dict(run, id=3, conclusion="failure")],
-            [job, dict(job, conclusion="skipped"), dict(job, status="queued", conclusion=None,
-                                                       started_at=None, completed_at=None)],
-            LATER,
-        )
-        self.assertEqual(result["first_attempt_wall"], {"samples": 2, "p50_s": 60, "p95_s": 60})
+        runs = [run, dict(run, id=2, run_attempt=2), dict(run, id=3, conclusion="failure"),
+                dict(run, id=4, status="queued", conclusion=None)]
+        jobs = {1: [job], 2: [dict(job, conclusion="skipped")], 3: [],
+                4: [dict(job, status="queued", conclusion=None, started_at=None, completed_at=None)]}
+        result = health.describe_runs(runs, jobs, LATER)
+        self.assertEqual(result["first_attempt_wall"], {"samples": 1, "p50_s": 60, "p95_s": 60})
         self.assertEqual(result["job_runtime"]["p50_s"], 50)
         self.assertEqual(result["job_start_wait"]["p95_s"], 10)
         self.assertEqual(result["oldest_queued_s"], 60)
@@ -32,10 +31,18 @@ class ReportTests(TestCase):
         self.assertEqual(result["green_after_rerun"], 1)
         self.assertEqual(result["failed_runs"], [3])
 
+    def test_wall_time_ends_at_last_job_even_if_run_metadata_changes_later(self):
+        run = dict(id=1, status="completed", conclusion="success", run_attempt=1,
+                   created_at=START, updated_at=NOW)
+        job = dict(status="completed", conclusion="success", started_at=START, completed_at=LATER)
+        jobs = {1: [job, dict(job, completed_at="2026-01-01T00:00:23Z")], 2: [job]}
+        result = health.describe_runs([run, dict(run, id=2, run_attempt=2)], jobs, NOW)
+        self.assertEqual(result["first_attempt_wall"], {"samples": 1, "p50_s": 60, "p95_s": 60})
+
     def test_empty_and_small_samples(self):
         self.assertIsNone(health.distribution([])["p95_s"])
         self.assertEqual(health.distribution([99, 1, 50]), {"samples": 3, "p50_s": 50, "p95_s": 99})
-        self.assertIsNone(health.describe_runs([], [], NOW)["oldest_queued_s"])
+        self.assertIsNone(health.describe_runs([], {}, NOW)["oldest_queued_s"])
 
     def test_status_never_silently_passes_missing_checks(self):
         def state(conclusion, legacy=None, count=1):

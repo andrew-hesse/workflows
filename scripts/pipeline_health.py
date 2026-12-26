@@ -3,6 +3,7 @@ import argparse
 import base64
 from collections import Counter
 from datetime import datetime, timezone
+from itertools import chain
 import json
 import math
 import re
@@ -42,14 +43,18 @@ def distribution(values):
     return result
 
 
-def describe_runs(runs, jobs, now):
+def describe_runs(runs, jobs_by_run, now):
     results, pools, wait, duration = Counter(), Counter(), [], []
     for run in runs:
         results[run["conclusion"] or run["status"]] += 1
         if run["status"] == "completed" and run["run_attempt"] == 1:
-            duration.append(seconds(run["created_at"], run["updated_at"]))
+            # updated_at can change months after the run actually finished.
+            ends = [job["completed_at"] for job in jobs_by_run[run["id"]]
+                    if job["conclusion"] != "skipped" and job.get("completed_at")]
+            if ends:
+                duration.append(seconds(run["created_at"], max(ends)))
     queued, runtime = [], []
-    for job in jobs:
+    for job in chain.from_iterable(jobs_by_run.values()):
         if job["conclusion"] == "skipped":
             continue
         # Count jobs by requested label, never by a self-hosted machine name.
@@ -162,16 +167,16 @@ def report(repo, count, stale_days, pin=None, request=api):
     head = get(f"commits/{branch}")["sha"]
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     runs = get(f"actions/runs?event=pull_request&per_page={count}")["workflow_runs"]
-    jobs = []
+    jobs_by_run = {}
     for run in runs:
         batch = get(f"actions/runs/{run['id']}/jobs?per_page=100")
         if len(batch["jobs"]) != batch["total_count"]:
             raise ValueError("incomplete job list")
-        jobs.extend(batch["jobs"])
+        jobs_by_run[run["id"]] = batch["jobs"]
     pushes = get(f"actions/runs?event=push&branch={branch}&per_page=50")["workflow_runs"]
     return {
         "repo": repo, "as_of": now, "default_head": head,
-        "ci": describe_runs(runs, jobs, now),
+        "ci": describe_runs(runs, jobs_by_run, now),
         "renovate": renovate(get, now, stale_days),
         "releases": latest_releases(pushes),
         "workflows": workflow_inventory(get, head, pin),
