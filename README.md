@@ -12,7 +12,7 @@ consumption mechanism:
 
 | Repo | Holds | Consumed as |
 | --- | --- | --- |
-| `andrew-hesse/workflows` (this one) | reusable workflows | `uses: andrew-hesse/workflows/.github/workflows/<file>@08d9cac8fc61e0f7903b218d3b9968f3f6aebd2b # v4.2` |
+| `andrew-hesse/workflows` (this one) | reusable workflows | `uses: andrew-hesse/workflows/.github/workflows/<file>@dec8af8b738681575754771b2ed8bd0d1c40c627 # v4.3` |
 | `andrew-hesse/biome-config` | shared Biome config | `github:andrew-hesse/biome-config#<tag>` in `package.json` |
 | `andrew-hesse/renovate` | shared Renovate preset | `github>andrew-hesse/renovate` in `renovate.json` |
 
@@ -34,7 +34,7 @@ jobs:
   workflow-lint:
     permissions:
       contents: read
-    uses: andrew-hesse/workflows/.github/workflows/workflow-lint.yml@08d9cac8fc61e0f7903b218d3b9968f3f6aebd2b # v4.2
+    uses: andrew-hesse/workflows/.github/workflows/workflow-lint.yml@dec8af8b738681575754771b2ed8bd0d1c40c627 # v4.3
 ```
 
 Pin the **commit**, with the tag as a trailing comment. A bare `@v1` fails
@@ -96,7 +96,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: andrew-hesse/workflows/.github/workflows/docker-publish.yml@08d9cac8fc61e0f7903b218d3b9968f3f6aebd2b # v4.2
+    uses: andrew-hesse/workflows/.github/workflows/docker-publish.yml@dec8af8b738681575754771b2ed8bd0d1c40c627 # v4.3
     with:
       image-name: andrew-hesse/my-app
       title: my-app
@@ -135,7 +135,7 @@ jobs:
   ci:
     permissions:
       contents: read
-    uses: andrew-hesse/workflows/.github/workflows/node-ci.yml@08d9cac8fc61e0f7903b218d3b9968f3f6aebd2b # v4.2
+    uses: andrew-hesse/workflows/.github/workflows/node-ci.yml@dec8af8b738681575754771b2ed8bd0d1c40c627 # v4.3
     with:
       node-version-file: .node-version
 ```
@@ -190,7 +190,7 @@ jobs:
   e2e:
     permissions:
       contents: read
-    uses: andrew-hesse/workflows/.github/workflows/e2e.yml@08d9cac8fc61e0f7903b218d3b9968f3f6aebd2b # v4.2
+    uses: andrew-hesse/workflows/.github/workflows/e2e.yml@dec8af8b738681575754771b2ed8bd0d1c40c627 # v4.3
     with:
       node-version-file: .node-version
 ```
@@ -246,7 +246,7 @@ never logs bodies or redirect targets.
   smoke:
     needs: deploy
     permissions: {}
-    uses: andrew-hesse/workflows/.github/workflows/smoke.yml@08d9cac8fc61e0f7903b218d3b9968f3f6aebd2b # v4.2
+    uses: andrew-hesse/workflows/.github/workflows/smoke.yml@dec8af8b738681575754771b2ed8bd0d1c40c627 # v4.3
     with:
       url: https://example.com/health
       check: json
@@ -276,7 +276,7 @@ run the report from this checkout. Supply each repository explicitly.
 
 ```sh
 python3 -I -B scripts/pipeline_health.py andrew-hesse/workflows --limit 10 \
-  --workflow-pin andrew-hesse/workflows@08d9cac8fc61e0f7903b218d3b9968f3f6aebd2b
+  --workflow-pin andrew-hesse/workflows@dec8af8b738681575754771b2ed8bd0d1c40c627
 ```
 
 The command prints JSON and makes only GET requests. It reads the latest
