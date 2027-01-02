@@ -11,7 +11,7 @@ on:
   workflow_call:
     inputs:
       platforms:
-        description: "Build platforms. amd64 only by default: the consumer is an x86 Synology."
+        description: "Build platforms. amd64 only by default: the consumer is an x86 server."
         required: false
         type: string
         default: linux/amd64

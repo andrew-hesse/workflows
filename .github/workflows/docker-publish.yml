@@ -36,7 +36,7 @@ on:
         required: true
         type: string
       platforms:
-        description: "Build platforms. amd64 only by default: the consumer is an x86 Synology."
+        description: "Build platforms. amd64 only by default: the consumer is an x86 server."
         required: false
         type: string
         default: linux/amd64
@@ -126,7 +126,6 @@ jobs:
           cache-from: type=gha,scope=${{ inputs.target && format('buildkit-{0}', inputs.target) || 'buildkit' }}
           cache-to: type=gha,mode=max,scope=${{ inputs.target && format('buildkit-{0}', inputs.target) || 'buildkit' }}
           # Attestations require a public repo or GitHub Advanced Security; on a
-          # private repo they fail at the signing step. They would also add an
-          # index-level manifest, complicating watchtower's :latest digest check.
+          # private repo they fail at the signing step.
           provenance: false
           sbom: false
